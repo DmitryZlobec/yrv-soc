@@ -1,0 +1,63 @@
+OUTPUT_ARCH( "riscv" )
+ENTRY(_start)
+MEMORY
+{
+  BRAM     (rx) : ORIGIN = 0x00000000, LENGTH = 16K
+  BROM     (rx) : ORIGIN = 0x01000000, LENGTH = 64K
+
+}
+
+ SECTIONS
+ {
+ PROVIDE(__stack_top = ORIGIN(BRAM) + LENGTH(BRAM));
+
+  .text :
+ {
+    *(.text)
+ }>BROM 
+
+ .rodata :
+ {  
+    . = ALIGN(4);
+    *(.rodata)
+ }> BROM
+
+ .data :
+ {  
+    *(.data)
+    . = ALIGN(4);
+    _edata = .;
+ }> BROM
+
+ .sdata :
+ {
+    . = ALIGN(4);
+    PROVIDE( __global_pointer$ = . + 0x800);
+    *(.sdata)
+ }> BROM
+
+ .bss :
+ {
+    . = ALIGN(4);
+    *(.bss)
+ }> BROM
+
+ .sbss :
+ {
+    . = ALIGN(4);
+    *(.sbss)
+ }> BROM
+
+
+  
+  /DISCARD/ :
+  {
+    *(.note.gnu.build-id)
+    *(.riscv.attributes)
+    *(.comment)
+    *(.eh_frame)
+  }
+ 
+
+_end = .;
+ }

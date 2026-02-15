@@ -1,6 +1,6 @@
 module mfp_dual_port_ram
 # (
-    parameter ADDR_WIDTH    = 10,
+    parameter ADDR_WIDTH    = 15,
     parameter DATA_WIDTH    = 16,
     parameter INIT_FILENAME = ""
 )
@@ -13,7 +13,7 @@ module mfp_dual_port_ram
     output reg [DATA_WIDTH - 1:0] read_data
 );
 
-    reg [DATA_WIDTH - 1:0] ram [0:1024];
+    reg [DATA_WIDTH - 1:0] ram [0:32767];
 
     always @ (posedge clk)
     begin
@@ -28,7 +28,7 @@ module mfp_dual_port_ram
         // Unfortunately neither Xilinx Vivado nor Altera Quartus II
         // support parametrization for synthesizable $readmem
 
-        initial $readmemh ("main.mem16", ram);
+        initial $readmemh ("code_demo.mem16", ram);
 
     `elsif MFP_INITIALIZE_MEMORY_FROM_TXT_FILE_FOR_SIMULATION
 

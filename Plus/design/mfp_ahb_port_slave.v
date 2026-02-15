@@ -36,7 +36,8 @@ module mfp_ahb_port_slave
     input      [31:0] HWDATA,
     input             HWRITE,
     output reg [31:0] HRDATA,
-    output            HREADY,
+    input             HREADY,
+    output            HREADYOUT,
     output            HRESP,
     input             SI_Endian,
 
@@ -47,7 +48,7 @@ module mfp_ahb_port_slave
     // Ignored: HMASTLOCK, HPROT
     // TODO: SI_Endian
 
-    assign HREADY = 1'b1;
+    assign HREADYOUT = 1'b1;
     assign HRESP  = 1'b0;
 
     reg [ 1:0] HTRANS_dly;
@@ -58,6 +59,7 @@ module mfp_ahb_port_slave
     reg [15:0] port0_reg;
     reg [15:0] port1_reg;
 
+
     always @ (posedge HCLK)
     begin
         HTRANS_dly <= HTRANS;
@@ -66,8 +68,10 @@ module mfp_ahb_port_slave
         HSEL_dly   <= HSEL;
     end
 
-    wire [3:0] read_ionum   = HADDR     [5:2];
-    wire [3:0] write_ionum  = HADDR_dly [5:2];
+    assign ready = HSEL_dly;
+
+    wire [3:0] read_ionum   = HADDR     [3:0];
+    wire [3:0] write_ionum  = HADDR_dly [3:0];
     wire       write_enable = HTRANS_dly != `HTRANS_IDLE && HSEL_dly && HWRITE_dly;
 
     always @ (posedge HCLK or negedge HRESETn)
@@ -79,15 +83,16 @@ module mfp_ahb_port_slave
         end
         else if (write_enable)
         begin
-            case (HADDR_dly)
-            `PORT0_ADDR   : port0_reg   <= HWDATA [15:0];
-            `PORT1_ADDR   : port1_reg   <= HWDATA [15:0];
-            endcase
+            if(write_ionum == 4'd0)
+                port0_reg  <= HWDATA [15:0];
+            if(write_ionum == 4'd2)
+                 port1_reg <= HWDATA [15:0];
         end
     end
 
     assign port0_out = port0_reg;
     assign port1_out = port1_reg;
+
 
 
 endmodule

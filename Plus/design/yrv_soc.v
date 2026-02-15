@@ -51,7 +51,7 @@
 `endif
 
 
-module yrv_soc  (debug_mode, port0_reg, port1_reg, port2_reg, port3_reg, 
+module yrv_soc  (debug_mode, port0_out, port1_out, port2_out, port3_out, 
                  wfi_state, clk, ei_req, nmi_req, port4_in, port5_in, resetb);
 
   input         clk;                                       /* cpu clock                    */
@@ -63,10 +63,10 @@ module yrv_soc  (debug_mode, port0_reg, port1_reg, port2_reg, port3_reg,
 
   output        debug_mode;                                /* in debug mode                */
   output        wfi_state;                                 /* waiting for interrupt        */
-  output [15:0] port0_reg;                                 /* port 0                       */
-  output [15:0] port1_reg;                                 /* port 1                       */
-  output [15:0] port2_reg;                                 /* port 2                       */
-  output [15:0] port3_reg;                                 /* port 3                       */
+  output [15:0] port0_out;                                 /* port 0                       */
+  output [15:0] port1_out;                                 /* port 1                       */
+  output [15:0] port2_out;                                 /* port 2                       */
+  output [15:0] port3_out;                                 /* port 3                       */
 
 
 
@@ -175,8 +175,8 @@ module yrv_soc  (debug_mode, port0_reg, port1_reg, port2_reg, port3_reg,
         .HRESP         (   HRESP         ),
         .SI_Endian     (   SI_Endian     ),
                                            
-        .port0_reg   (   port0_reg   ),
-        .port1_reg   (   port1_reg    )
+        .port0_out   (   port0_out   ),
+        .port1_out   (   port1_out    )
     );
   
 
@@ -214,9 +214,9 @@ module yrv_ahb_bridge (
   output  [ 3:0] HPROT,       // mem_trans [1:0] Out Memory Transfer Type (see text)  mem_trans[1] is equivalent to the HPROT[0]
   output logic  [ 2:0] HSIZE,       // mem_ble [3:0] Out Memory Byte Lane Enables (see text)
   output  [ 1:0] HTRANS,      // mem_trans [1:0] Out Memory Transfer Type (see text) mem_trans[0] is equivalent to the HTRANS[1] signal
-  output  [31:0] HWDATA,      // mem_wdata [31:0] Out Memory Write Data HWDATA
+  output  [15:0] HWDATA,      // mem_wdata [31:0] Out Memory Write Data HWDATA
   output         HWRITE,      // mem_write Out Memory Write HWRITE
-  input   [31:0] HRDATA,      // mem_rdata [31:0] In Memory Read Data HRDATA
+  input   [15:0] HRDATA,      // mem_rdata [31:0] In Memory Read Data HRDATA
   input          HREADY,      // mem_ready  https://roalogic.github.io/ahb3lite_interconnect/ahb3lite_interconnect_datasheet.html  
   input          HRESP,       //     assign  HRESP  = 1'b0;   https://github.com/MIPSfpga/mipsfpga-plus/blob/master/system_rtl/mfp_ahb_ram_sdram.v
   output         SI_Endian   // ignored
@@ -224,22 +224,14 @@ module yrv_ahb_bridge (
 
   // AHB-lite transfer using `HSIZE_1
 
-assign HADDR = mem_ble == 4'b0010 ? mem_addr + 1'b1 : mem_addr; 
-  
-assign HADDR     = mem_addr;
+assign HADDR = mem_addr;
   
 assign HBURST    = 3'b000;
 assign HMASTLOCK = mem_lock;
 assign HPROT     = {3'b0, mem_trans[1]}  ;
 
-always_comb
-  case(mem_ble)
-    4'b0001:  HSIZE = 3'b000; //BYTE
-    4'b0010:  HSIZE = 3'b000; //BYTE
-    4'b0011:  HSIZE = 3'b001; //HALFWORD
-    default:  HSIZE = 3'b000; //HALFWORD
-  endcase
-  
+
+assign HSIZE = & mem_ble;
 assign HTRANS = {mem_trans[0], 1'b0};
 assign HWDATA = mem_wdata;
 assign HWRITE = mem_write;

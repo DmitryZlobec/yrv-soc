@@ -11,8 +11,7 @@ _start:
 	
 	
         li  a3,'H'
-	lui a4,iobase
-        sb  a3,0(a4)
+        call print
 
 	lui a4,membase
         lb  a2,2(a4)
@@ -20,10 +19,14 @@ _start:
         sb  a2,0(a4)
 	
         li  a3,'L'
-	lui a4,iobase
-        sb  a3,0(a4)
+        call print
 
 	li  a3,'O'
-	lui a4,iobase
+        call print
+	        
+        wfi
+
+print:  
+        lui a4,iobase
         sb  a3,0(a4)
-	wfi
+        ret

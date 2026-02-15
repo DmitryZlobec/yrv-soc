@@ -4,23 +4,24 @@
 
 module mfp_ahb_ram_slave
 # (
-    parameter ADDR_WIDTH    = 10,
+    parameter ADDR_WIDTH    = 15,
     parameter INIT_FILENAME = ""
 )
 (
     input         HCLK,
     input         HRESETn,
-    input  [31:0] HADDR,
+    input  [15:0] HADDR,
     input  [ 2:0] HBURST,
     input         HMASTLOCK,
     input  [ 3:0] HPROT,
     input         HSEL,
     input  [ 2:0] HSIZE,
     input  [ 1:0] HTRANS,
-    input  [31:0] HWDATA,
+    input  [15:0] HWDATA,
     input         HWRITE,
-    output [31:0] HRDATA,
-    output        HREADY,
+    input         HREADY,
+    output [15:0] HRDATA,
+    output        HREADYOUT,
     output        HRESP,
     input         SI_Endian
 );
@@ -28,11 +29,11 @@ module mfp_ahb_ram_slave
     // Ignored: HMASTLOCK, HPROT
     // TODO: SI_Endian
 
-    assign HREADY = 1'b1;
+    assign HREADYOUT = 1'b1;
     assign HRESP  = 1'b0;
 
     reg [ 1:0] HTRANS_dly;
-    reg [31:0] HADDR_dly;
+    reg [15:0] HADDR_dly;
     reg        HWRITE_dly;
     reg        HSEL_dly;
 

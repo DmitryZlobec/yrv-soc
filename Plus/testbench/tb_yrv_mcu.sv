@@ -43,10 +43,13 @@ module tb_yrv_mcu;
   wire         ser_clk;      // serial clk output (cks mode)
   wire         ser_txd;      // transmit data output
   wire         wfi_state;    // waiting for interrupt
-  wire  [15:0] port0_reg;    // port 0
-  wire  [15:0] port1_reg;    // port 1
-  wire  [15:0] port2_reg;    // port 2
-  wire  [15:0] port3_reg;    // port 3
+  wire  [15:0] port0_out;    // port 0
+  wire  [15:0] port1_out;    // port 1
+  wire  [15:0] port2_out;    // port 2
+  wire  [15:0] port3_out;    // port 3
+  // reg   [31:0] HADDR;
+  reg   [31:0] HWDATA;
+  reg   HWRITE;
 
 
   `ifdef BOOT_FROM_AUX_UART
@@ -106,7 +109,7 @@ module tb_yrv_mcu;
     init;
     reset;
 
-    for (int i = 0; i < 10000; i ++)
+    for (int i = 0; i < 60000; i ++)
     begin
       if (0)
       begin
@@ -116,12 +119,18 @@ module tb_yrv_mcu;
 
       @ (posedge clk);
     end
-
+    $display("\n");
     `ifdef MODEL_TECH  // Mentor ModelSim and Questa
       $stop;
     `else
       $finish;
     `endif
   end
+reg port1_out_rly = 0;
+always @(clk) begin
+   port1_out_rly <= port1_out[0];
+   if(port1_out_rly == 1'b0 & port1_out[0])
+      $write("%c", port0_out);
+end
 
 endmodule

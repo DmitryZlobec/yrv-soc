@@ -53,9 +53,8 @@
 `define IO_PORT54 14'h0002                                 /* lsword of port 5/4 address   */
 `define IO_PORT76 14'h0003                                 /* lsword of port 7/6 address   */
 
-`define MEM_BASE    16'h0100                                 /* msword of mem address        */
-`define STACK_BASE  16'h0000                                 /* msword of mem address        */
-`define VGA_BASE    16'hA000                                 /* msword of mem address        */
+`define RAM_BASE    16'h0000                                 /* msword of mem address        */
+`define ROM_BASE    16'h0100                                 /* msword of mem address        */
 
 
 `define IO_PORT0 15'h0000                                 /* lsword of port 0 address   */
